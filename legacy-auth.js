@@ -268,9 +268,6 @@
   window.EazyAuthUI = { enter, leave, render, readSession, validEmail, get currentUser() { return activeUser; }, get pendingUser() { return pendingUser; }, get busy() { return busy; } };
   root.setAttribute("aria-hidden", "true");
   render("login");
-  auth.currentUser().then(async user => {
-    if (user) await enter(user);
-  }).catch(error => {
-    status(error.message || "無法確認登入狀態，請重新登入。");
-  });
+  // Firebase may restore a previous session automatically. Keep the login gate
+  // visible after a fresh page load so the user explicitly chooses to enter.
 })();
