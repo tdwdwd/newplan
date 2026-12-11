@@ -31,6 +31,7 @@ jobs:
         run: |
           mkdir -p dist
           cp index.html dist/index.html
+          cp app.js firebase-client.js firebase-config.js legacy-auth.js mock-data.js mock-services.js study-assistant.js styles.css dist/
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:

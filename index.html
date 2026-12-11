@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EazyOrganize 課程整理與學習管理</title>
-<style>html,body{margin:0;width:100%;min-height:100%;color-scheme:light dark;background:light-dark(#f4f6f5,#101615)}body{min-height:100vh}</style>
+<style>html,body{margin:0;width:100%;min-height:100%;color-scheme:light dark;background:light-dark(#f4f6f5,#101615)}body{min-height:100vh}#eazy-mockup{visibility:hidden}body.ez-authenticated #eazy-mockup{visibility:visible}</style>
 </head>
 <body>
 <svg class="ez-icon-definitions" style="position:absolute;width:0;height:0" aria-hidden="true"><symbol id="ez-icon-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol><symbol id="ez-icon-layout-dashboard" viewBox="0 0 24 24"><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/></symbol><symbol id="ez-icon-library-big" viewBox="0 0 24 24"><path d="M3 4h4v16H3zM10 4h4v16h-4zM17 5l3-1 4 15-3 1z"/></symbol><symbol id="ez-icon-sparkles" viewBox="0 0 24 24"><path d="m11 3 2.3 5.7L19 11l-5.7 2.3L11 19l-2.3-5.7L3 11l5.7-2.3zM19 3v4m-2-2h4m-2 12v4m-2-2h4"/></symbol><symbol id="ez-icon-calendar-days" viewBox="0 0 24 24"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 9h16M8 13h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></symbol><symbol id="ez-icon-calendar-check-2" viewBox="0 0 24 24"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 9h16m-12 6 2 2 5-5"/></symbol><symbol id="ez-icon-search" viewBox="0 0 24 24"><path d="M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-1 5 5 5"/></symbol><symbol id="ez-icon-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8m-8 12a2 2 0 0 0 4 0"/></symbol><symbol id="ez-icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="ez-icon-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol><symbol id="ez-icon-book-open-check" viewBox="0 0 24 24"><path d="M12 6c-3-3-6-3-9-2v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 2v14m3-9 1.5 1.5L19 10"/></symbol><symbol id="ez-icon-files" viewBox="0 0 24 24"><path d="M8 3h8l4 4v13H8zM16 3v5h4M4 7v15h12"/></symbol><symbol id="ez-icon-list-checks" viewBox="0 0 24 24"><path d="m3 6 1.5 1.5L7 5m-4 7 1.5 1.5L7 11m-4 7 1.5 1.5L7 17m3-11h11m-11 6h11m-11 6h11"/></symbol><symbol id="ez-icon-brain" viewBox="0 0 24 24"><path d="M12 5c-2-4-7-2-7 2-3 1-3 6-1 7-1 3 1 6 4 5 2 3 4 1 4-1m0-13c2-4 7-2 7 2 3 1 3 6 1 7 1 3-1 6-4 5-2 3-4 1-4-1m0-13v13M5 7l2 2m12-2-2 2M4 14l3-1m13 1-3-1"/></symbol><symbol id="ez-icon-network" viewBox="0 0 24 24"><path d="M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4"/></symbol><symbol id="ez-icon-chart-no-axes-combined" viewBox="0 0 24 24"><path d="M4 20h16M6 16v-4m5 4v-3m5 3v-6m4 6V8M5 9l5-3 4 2 6-5"/></symbol><symbol id="ez-icon-scan-search" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5m11-4a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm-1 3 3 3"/></symbol><symbol id="ez-icon-ellipsis" viewBox="0 0 24 24"><path d="M5 12h.1m6.9 0h.1m6.9 0h.1"/></symbol><symbol id="ez-icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol><symbol id="ez-icon-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="ez-icon-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="ez-icon-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol><symbol id="ez-icon-arrow-up" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6"/></symbol><symbol id="ez-icon-arrow-up-right" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol><symbol id="ez-icon-file-text" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h8"/></symbol><symbol id="ez-icon-file-type-2" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5m-11 3h7m-3.5 0v5"/></symbol><symbol id="ez-icon-presentation" viewBox="0 0 24 24"><path d="M3 4h18v12H3zM12 16v4m-4 1 4-3 4 3m-9-8 3-3 3 2 4-4"/></symbol><symbol id="ez-icon-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v12H3z"/></symbol><symbol id="ez-icon-folder-open" viewBox="0 0 24 24"><path d="M3 19V6h7l2 2h8v4M3 19l3-7h16l-3 7z"/></symbol><symbol id="ez-icon-folder-up" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v12H3zm9 11v-6m-3 3 3-3 3 3"/></symbol><symbol id="ez-icon-history" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6m2-4v5l3 2"/></symbol><symbol id="ez-icon-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="ez-icon-landmark" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5zM4 20h16M6 11v6m4-6v6m4-6v6m4-6v6"/></symbol><symbol id="ez-icon-lightbulb" viewBox="0 0 24 24"><path d="M9 18v-2c0-1-4-3-4-7a7 7 0 1 1 14 0c0 4-4 6-4 7v2zm1 3h4"/></symbol><symbol id="ez-icon-circle-check" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-13 0 3 3 5-6"/></symbol><symbol id="ez-icon-shield-check" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4-4 8-8 9-4-1-8-5-8-9V6zm-4 9 3 3 5-6"/></symbol><symbol id="ez-icon-notebook-pen" viewBox="0 0 24 24"><path d="M5 3h12v6m0 7v5H5zM3 7h4M3 12h4m-4 5h4m5-2 7-7 2 2-7 7-3 1z"/></symbol><symbol id="ez-icon-list-filter" viewBox="0 0 24 24"><path d="M3 5h18M6 12h12m-9 7h6"/></symbol><symbol id="ez-icon-arrow-down-wide-narrow" viewBox="0 0 24 24"><path d="M6 4v16m-3-3 3 3 3-3m3-12h9m-9 5h7m-7 5h4"/></symbol><symbol id="ez-icon-quote" viewBox="0 0 24 24"><path d="M4 13h6v6H4v-6c0-4 2-6 5-7m5 7h6v6h-6v-6c0-4 2-6 5-7"/></symbol><symbol id="ez-icon-badge-help" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-12-3a3 3 0 1 1 4 2.8c-1 .4-1 1-1 2.2m0 3h.1"/></symbol><symbol id="ez-icon-calendar-range" viewBox="0 0 24 24"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 9h16M8 13h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></symbol><symbol id="ez-icon-bell-ring" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8m-8 12a2 2 0 0 0 4 0"/></symbol></svg>
@@ -670,11 +670,11 @@ html, body { background: light-dark(#f5f5f8, #151521); }
           <label class="ez-search"><i data-lucide="search" aria-hidden="true"><svg fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#ez-icon-search"/></svg></i><input type="search" aria-label="搜尋課程、講義或關鍵字" placeholder="搜尋課程、講義或關鍵字…"><span class="ez-key">⌘ K</span></label>
           <button class="ez-icon-btn" type="button" aria-label="通知"><i data-lucide="bell" aria-hidden="true"><svg fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#ez-icon-bell"/></svg></i><span class="ez-notice-dot"></span></button>
           <details class="ez-profile">
-            <summary class="ez-avatar" aria-label="個人與學期選單">學</summary>
+            <summary class="ez-avatar" aria-label="個人與學期選單">林</summary>
             <div class="ez-profile-panel">
       <div class="ez-account">
-        <div class="ez-avatar" aria-hidden="true">學</div>
-        <div><div class="ez-account-name">學習者</div><div class="ez-account-email">個人學習空間</div></div>
+        <div class="ez-avatar" aria-hidden="true">林</div>
+        <div><div class="ez-account-name">林怡安</div><div class="ez-account-email">yi-an.lin@gmail.com</div></div>
       </div>
       <div class="ez-course-group">
         <button class="ez-term" type="button" aria-expanded="true" aria-controls="ez-course-list"><i data-lucide="chevron-down" aria-hidden="true"><svg fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#ez-icon-chevron-down"/></svg></i>2026 秋季學期</button>
@@ -1890,6 +1890,62 @@ html, body { background: light-dark(#faf9f5, #1a191e); }
 @media(max-width:700px){#eazy-mockup .ez-focus-card{max-width:none;margin-top:20px}#eazy-mockup .ez-focus-clock{width:156px;height:156px}}
 @media(prefers-reduced-motion:reduce){#eazy-mockup .ez-focus-clock,#eazy-mockup .ez-focus-presets button{transition:none}}
 </style>
+<style>
+/* Quiet, task-first dashboard: reduce decorative UI while keeping every core area. */
+#eazy-mockup .ez-header-inner { min-height: 64px; }
+#eazy-mockup .ez-nav button i,
+#eazy-mockup .ez-nav-count,
+#eazy-mockup .ez-key,
+#eazy-mockup .ez-content-head .ez-eyebrow { display: none; }
+#eazy-mockup .ez-nav { gap: 2px; }
+#eazy-mockup .ez-nav button { padding-inline: 12px; }
+#eazy-mockup .ez-content { padding-top: 28px; }
+#eazy-mockup .ez-welcome { padding-bottom: 18px; }
+#eazy-mockup .ez-welcome h1 {
+  font-family: inherit;
+  font-size: clamp(30px, 3.2vw, 40px);
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+#eazy-mockup .ez-welcome .ez-eyebrow { margin-bottom: 5px; font-size: 12px; }
+#eazy-mockup .ez-welcome .ez-subtitle { margin-top: 5px; font-size: 13px; }
+#eazy-mockup .ez-overview-stats { gap: 10px 28px; padding-bottom: 14px; margin-bottom: 24px; }
+#eazy-mockup .ez-stat-label { font-size: 12px; }
+#eazy-mockup .ez-stat-value { font-size: 15px; }
+#eazy-mockup .ez-dashboard-grid { gap: clamp(20px, 3vw, 36px); }
+#eazy-mockup h2 { font-size: 18px; font-weight: 680; }
+#eazy-mockup .ez-section-head { margin-bottom: 8px; }
+#eazy-mockup .ez-course-card,
+#eazy-mockup .ez-course-card:last-child { min-height: 61px; padding-block: 8px; }
+#eazy-mockup .ez-course-card h3 { font-size: 14px; }
+#eazy-mockup .ez-course-card .ez-course-meta,
+#eazy-mockup .ez-course-progress-row { font-size: 11px; }
+#eazy-mockup .ez-review-item { min-height: 58px; }
+#eazy-mockup .ez-ai-nudge { display: none; }
+#eazy-mockup .ez-focus-card {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 13px;
+  box-shadow: none;
+}
+#eazy-mockup .ez-focus-head h2 { font-size: 16px; }
+#eazy-mockup .ez-focus-badge { display: none; }
+#eazy-mockup .ez-focus-clock { width: 132px; height: 132px; margin: 14px auto 10px; }
+#eazy-mockup .ez-focus-clock-inner strong { font-size: 31px; }
+#eazy-mockup .ez-focus-duration { margin-top: 0; }
+#eazy-mockup .ez-recent { margin-top: 24px; }
+#eazy-mockup .ez-file-row { min-height: 51px; }
+#eazy-mockup .ez-content-head h1 { font-size: 28px; font-weight: 700; }
+@media (max-width: 700px) {
+  #eazy-mockup .ez-content { padding-top: 22px; }
+  #eazy-mockup .ez-welcome { padding-bottom: 14px; }
+  #eazy-mockup .ez-welcome h1 { font-size: 30px; }
+  #eazy-mockup .ez-overview-stats { gap: 8px 16px; margin-bottom: 18px; padding-bottom: 12px; }
+  #eazy-mockup .ez-dashboard-grid { gap: 20px; }
+  #eazy-mockup .ez-dashboard-grid > div { grid-row: auto; }
+  #eazy-mockup .ez-focus-clock { width: 124px; height: 124px; }
+}
+</style>
 <script>
 (()=>{
   const card=document.querySelector("#eazy-mockup .ez-focus-card");if(!card)return;
@@ -1905,5 +1961,10 @@ html, body { background: light-dark(#faf9f5, #1a191e); }
   resetButton.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();setDuration(input.value)});render();
 })();
 </script>
+<script src="mock-data.js"></script>
+<script src="mock-services.js"></script>
+<script src="firebase-config.js"></script>
+<script src="study-assistant.js"></script>
+<script src="legacy-auth.js"></script>
 </body>
 </html>

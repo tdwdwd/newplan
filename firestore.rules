@@ -1,0 +1,322 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function signedIn(uid) {
+      return isOwner(uid);
+    }
+
+    function verifiedOwner(uid) {
+      return isAuthenticated()
+        && request.auth.token.email_verified == true
+        && request.auth.uid == uid;
+    }
+
+    function uidUnchanged(data) {
+      return !('uid' in data);
+    }
+
+    function uidNotModified(data) {
+      return !('uid' in data) || data.uid == resource.data.uid;
+    }
+
+    function validString(value, maxLength) {
+      return value is string && value.size() > 0 && value.size() <= maxLength;
+    }
+
+    function optionalString(data, field, maxLength) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLength);
+    }
+
+    function validList(data, field, maxSize) {
+      return data[field] is list && data[field].size() <= maxSize;
+    }
+
+    function hasTimes(data) {
+      return data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
+    function isCreateTime(data) {
+      return uidUnchanged(data) && data.createdAt == request.time && data.updatedAt == request.time;
+    }
+
+    function isUpdateTime(data) {
+      return uidNotModified(data) && data.createdAt == resource.data.createdAt && data.updatedAt == request.time;
+    }
+
+    function parentExists(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function ownedReferenceExists(uid, collectionName, referenceId) {
+      return referenceId is string && referenceId.size() <= 128
+        && (referenceId == '' || (referenceId.matches('^[A-Za-z0-9_-]{1,128}$')
+          && exists(/databases/$(database)/documents/users/$(uid)/$(collectionName)/$(referenceId))));
+    }
+
+    function isScopedStoragePath(uid, data) {
+      return !('storagePath' in data) || data.storagePath == null
+        || (data.storagePath is string && data.storagePath.size() <= 600
+          && data.storagePath.matches('^users/' + uid + '/materials/[A-Za-z0-9_-]{1,128}/original/.+$'));
+    }
+
+    function validProfile(data) {
+      return data.keys().hasOnly(['displayName', 'email', 'locale', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['displayName', 'email', 'locale', 'createdAt', 'updatedAt'])
+        && validString(data.displayName, 80)
+        && request.auth.token.email is string
+        && data.email == request.auth.token.email
+        && validString(data.email, 254)
+        && data.locale in ['zh-Hant', 'en']
+        && hasTimes(data);
+    }
+
+    function validTerm(data) {
+      return data.keys().hasOnly(['name', 'startDate', 'endDate', 'sortOrder', 'archived', 'archivedAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['name', 'sortOrder', 'createdAt', 'updatedAt'])
+        && validString(data.name, 100)
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 100000
+        && optionalString(data, 'startDate', 10)
+        && optionalString(data, 'endDate', 10)
+        && (!('archived' in data) || data.archived is bool)
+        && (!('archivedAt' in data) || data.archivedAt == null || data.archivedAt is timestamp)
+        && hasTimes(data);
+    }
+
+    function validCourse(uid, data) {
+      return data.keys().hasOnly(['termId', 'name', 'color', 'icon', 'tags', 'archived', 'archivedAt', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['termId', 'name', 'color', 'icon', 'tags', 'archived', 'sortOrder', 'createdAt', 'updatedAt'])
+        && validString(data.name, 120)
+        && validString(data.termId, 128)
+        && ownedReferenceExists(uid, 'terms', data.termId)
+        && validString(data.color, 32)
+        && validString(data.icon, 40)
+        && validList(data, 'tags', 30)
+        && data.archived is bool
+        && (!('archivedAt' in data) || data.archivedAt == null || data.archivedAt is timestamp)
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 100000
+        && hasTimes(data);
+    }
+
+    function validChapter(uid, data) {
+      return data.keys().hasOnly(['courseId', 'parentId', 'title', 'sortOrder', 'tags', 'archived', 'archivedAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['courseId', 'title', 'sortOrder', 'tags', 'archived', 'createdAt', 'updatedAt'])
+        && validString(data.courseId, 128)
+        && ownedReferenceExists(uid, 'courses', data.courseId)
+        && validString(data.title, 160)
+        && (!('parentId' in data) || data.parentId == null || ownedReferenceExists(uid, 'chapters', data.parentId))
+        && validList(data, 'tags', 30)
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 100000
+        && data.archived is bool
+        && (!('archivedAt' in data) || data.archivedAt == null || data.archivedAt is timestamp)
+        && hasTimes(data);
+    }
+
+    function validMaterial(uid, data) {
+      return data.keys().hasOnly(['courseId', 'chapterId', 'name', 'mimeType', 'sourceType', 'storagePath', 'sourceDriveFileId', 'status', 'pageCount', 'ocrLanguages', 'tags', 'size', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['courseId', 'chapterId', 'name', 'mimeType', 'sourceType', 'status', 'pageCount', 'ocrLanguages', 'tags', 'size', 'createdAt', 'updatedAt'])
+        && validString(data.name, 240)
+        && ownedReferenceExists(uid, 'courses', data.courseId)
+        && ownedReferenceExists(uid, 'chapters', data.chapterId)
+        && data.mimeType in ['application/pdf', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
+        && data.sourceType in ['upload', 'drive']
+        && optionalString(data, 'storagePath', 600)
+        && isScopedStoragePath(uid, data)
+        && optionalString(data, 'sourceDriveFileId', 200)
+        && data.status in ['pending', 'processing', 'completed', 'failed']
+        && data.pageCount is int && data.pageCount >= 0 && data.pageCount <= 100000
+        && validList(data, 'ocrLanguages', 5)
+        && validList(data, 'tags', 30)
+        && data.size is int && data.size >= 0 && data.size <= 26214400
+        && hasTimes(data);
+    }
+
+    function validChunk(data) {
+      return data.keys().hasOnly(['text', 'sourceType', 'location', 'pageNumber', 'slideNumber', 'paragraphIndex', 'sequence', 'createdAt'])
+        && data.keys().hasAll(['text', 'sourceType', 'location', 'sequence', 'createdAt'])
+        && validString(data.text, 10000)
+        && data.sourceType in ['pdf', 'pptx', 'docx']
+        && validString(data.location, 80)
+        && data.sequence is int && data.sequence >= 0 && data.sequence <= 1000000
+        && (!('pageNumber' in data) || (data.pageNumber is int && data.pageNumber > 0 && data.pageNumber <= 100000))
+        && (!('slideNumber' in data) || (data.slideNumber is int && data.slideNumber > 0 && data.slideNumber <= 100000))
+        && (!('paragraphIndex' in data) || (data.paragraphIndex is int && data.paragraphIndex >= 0 && data.paragraphIndex <= 1000000))
+        && data.createdAt is timestamp;
+    }
+
+    function validNote(uid, data) {
+      return data.keys().hasOnly(['title', 'body', 'courseId', 'chapterId', 'materialId', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['title', 'body', 'courseId', 'chapterId', 'materialId', 'createdAt', 'updatedAt'])
+        && validString(data.title, 200)
+        && data.body is string && data.body.size() <= 50000
+        && ownedReferenceExists(uid, 'courses', data.courseId)
+        && ownedReferenceExists(uid, 'chapters', data.chapterId)
+        && ownedReferenceExists(uid, 'materials', data.materialId)
+        && hasTimes(data);
+    }
+
+    function validArtifact(data) {
+      return data.keys().hasOnly(['kind', 'prompt', 'language', 'sourceIds', 'content', 'citations', 'title', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['kind', 'prompt', 'language', 'sourceIds', 'content', 'citations', 'createdAt', 'updatedAt'])
+        && data.kind in ['question', 'summary', 'notes', 'terms', 'quiz', 'plan']
+        && data.prompt is string && data.prompt.size() <= 4000
+        && validString(data.language, 40)
+        && validList(data, 'sourceIds', 30)
+        && data.content is string && data.content.size() <= 50000
+        && validList(data, 'citations', 30)
+        && optionalString(data, 'title', 200)
+        && hasTimes(data);
+    }
+
+    function validReview(uid, data) {
+      return data.keys().hasOnly(['title', 'courseId', 'chapterId', 'dueAt', 'status', 'minutes', 'sourceArtifactId', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['title', 'courseId', 'chapterId', 'dueAt', 'status', 'createdAt', 'updatedAt'])
+        && validString(data.title, 240)
+        && ownedReferenceExists(uid, 'courses', data.courseId)
+        && ownedReferenceExists(uid, 'chapters', data.chapterId)
+        && (!('sourceArtifactId' in data) || data.sourceArtifactId == null
+          || ownedReferenceExists(uid, 'aiArtifacts', data.sourceArtifactId))
+        && (data.dueAt is timestamp || (data.dueAt is string && data.dueAt.matches('^\\d{4}-\\d{2}-\\d{2}$')))
+        && data.status in ['pending', 'completed']
+        && (!('minutes' in data) || (data.minutes is int && data.minutes >= 1 && data.minutes <= 180))
+        && hasTimes(data);
+    }
+
+    function validNotification(data) {
+      return data.keys().hasOnly(['type', 'title', 'relatedId', 'dueAt', 'readAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['type', 'title', 'createdAt', 'updatedAt'])
+        && data.type in ['review', 'system']
+        && validString(data.title, 240)
+        && optionalString(data, 'relatedId', 128)
+        && (!('dueAt' in data) || data.dueAt == null || data.dueAt is timestamp || data.dueAt is string)
+        && (!('readAt' in data) || data.readAt == null || data.readAt is timestamp)
+        && hasTimes(data);
+    }
+
+    function validSession(data) {
+      return data.keys().hasOnly(['title', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['title', 'createdAt', 'updatedAt'])
+        && validString(data.title, 200)
+        && hasTimes(data);
+    }
+
+    function validMessage(data) {
+      return data.keys().hasOnly(['role', 'content', 'sourceIds', 'citations', 'createdAt'])
+        && data.keys().hasAll(['role', 'content', 'sourceIds', 'citations', 'createdAt'])
+        && data.role in ['user', 'assistant']
+        && data.content is string && data.content.size() <= 20000
+        && validList(data, 'sourceIds', 30)
+        && validList(data, 'citations', 30)
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{uid} {
+      allow get: if verifiedOwner(uid);
+      allow list: if false;
+      allow create: if verifiedOwner(uid) && validProfile(request.resource.data)
+        && isCreateTime(request.resource.data);
+      allow update: if verifiedOwner(uid) && validProfile(request.resource.data)
+        && isUpdateTime(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'email', 'locale', 'updatedAt']);
+      allow delete: if false;
+
+      // Preserve the existing Dayflow Planner data path and its owner-only access.
+      match /appData/{documentId} {
+        allow read, write: if signedIn(uid)
+          && (documentId != 'eazyorganizeStudy' || request.auth.token.email_verified == true);
+      }
+
+      match /terms/{termId} {
+        allow read: if verifiedOwner(uid) && parentExists(uid);
+        allow create: if verifiedOwner(uid) && parentExists(uid) && validTerm(request.resource.data) && isCreateTime(request.resource.data);
+        allow update: if verifiedOwner(uid) && parentExists(uid) && validTerm(request.resource.data) && isUpdateTime(request.resource.data);
+        allow delete: if verifiedOwner(uid) && parentExists(uid);
+      }
+
+      match /courses/{courseId} {
+        allow read: if verifiedOwner(uid) && parentExists(uid);
+        allow create: if verifiedOwner(uid) && parentExists(uid) && validCourse(uid, request.resource.data) && isCreateTime(request.resource.data);
+        allow update: if verifiedOwner(uid) && parentExists(uid) && validCourse(uid, request.resource.data) && isUpdateTime(request.resource.data);
+        allow delete: if verifiedOwner(uid) && parentExists(uid);
+      }
+
+      match /chapters/{chapterId} {
+        allow read: if verifiedOwner(uid) && parentExists(uid);
+        allow create: if verifiedOwner(uid) && parentExists(uid) && validChapter(uid, request.resource.data) && isCreateTime(request.resource.data);
+        allow update: if verifiedOwner(uid) && parentExists(uid) && validChapter(uid, request.resource.data) && isUpdateTime(request.resource.data);
+        allow delete: if verifiedOwner(uid) && parentExists(uid);
+      }
+
+      match /materials/{materialId} {
+        allow read: if verifiedOwner(uid) && parentExists(uid);
+        allow create: if verifiedOwner(uid) && parentExists(uid) && validMaterial(uid, request.resource.data) && isCreateTime(request.resource.data);
+        allow update: if verifiedOwner(uid) && parentExists(uid) && validMaterial(uid, request.resource.data) && isUpdateTime(request.resource.data);
+        allow delete: if verifiedOwner(uid) && parentExists(uid);
+
+        match /chunks/{chunkId} {
+          allow read: if verifiedOwner(uid) && parentExists(uid) && exists(/databases/$(database)/documents/users/$(uid)/materials/$(materialId));
+          allow create: if verifiedOwner(uid) && parentExists(uid) && exists(/databases/$(database)/documents/users/$(uid)/materials/$(materialId))
+            && validChunk(request.resource.data) && request.resource.data.createdAt == request.time;
+          allow update: if verifiedOwner(uid) && parentExists(uid) && exists(/databases/$(database)/documents/users/$(uid)/materials/$(materialId))
+            && validChunk(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+          allow delete: if verifiedOwner(uid) && parentExists(uid) && exists(/databases/$(database)/documents/users/$(uid)/materials/$(materialId));
+        }
+      }
+
+      match /notes/{noteId} {
+        allow read: if verifiedOwner(uid) && parentExists(uid);
+        allow create: if verifiedOwner(uid) && parentExists(uid) && validNote(uid, request.resource.data) && isCreateTime(request.resource.data);
+        allow update: if verifiedOwner(uid) && parentExists(uid) && validNote(uid, request.resource.data) && isUpdateTime(request.resource.data);
+        allow delete: if verifiedOwner(uid) && parentExists(uid);
+      }
+
+      match /aiArtifacts/{artifactId} {
+        allow read: if verifiedOwner(uid) && parentExists(uid);
+        allow create: if verifiedOwner(uid) && parentExists(uid) && validArtifact(request.resource.data) && isCreateTime(request.resource.data);
+        allow update: if verifiedOwner(uid) && parentExists(uid) && validArtifact(request.resource.data) && isUpdateTime(request.resource.data);
+        allow delete: if verifiedOwner(uid) && parentExists(uid);
+      }
+
+      match /reviews/{reviewId} {
+        allow read: if verifiedOwner(uid) && parentExists(uid);
+        allow create: if verifiedOwner(uid) && parentExists(uid) && validReview(uid, request.resource.data) && isCreateTime(request.resource.data);
+        allow update: if verifiedOwner(uid) && parentExists(uid) && validReview(uid, request.resource.data) && isUpdateTime(request.resource.data);
+        allow delete: if verifiedOwner(uid) && parentExists(uid);
+      }
+
+      match /notifications/{notificationId} {
+        allow read: if verifiedOwner(uid) && parentExists(uid);
+        allow create: if verifiedOwner(uid) && parentExists(uid) && validNotification(request.resource.data) && isCreateTime(request.resource.data);
+        allow update: if verifiedOwner(uid) && parentExists(uid) && validNotification(request.resource.data) && isUpdateTime(request.resource.data);
+        allow delete: if verifiedOwner(uid) && parentExists(uid);
+      }
+
+      match /aiSessions/{sessionId} {
+        allow read: if verifiedOwner(uid) && parentExists(uid);
+        allow create: if verifiedOwner(uid) && parentExists(uid) && validSession(request.resource.data) && isCreateTime(request.resource.data);
+        allow update: if verifiedOwner(uid) && parentExists(uid) && validSession(request.resource.data) && isUpdateTime(request.resource.data);
+        allow delete: if verifiedOwner(uid) && parentExists(uid);
+
+        match /messages/{messageId} {
+          allow read: if verifiedOwner(uid) && parentExists(uid) && exists(/databases/$(database)/documents/users/$(uid)/aiSessions/$(sessionId));
+          allow create: if verifiedOwner(uid) && parentExists(uid) && exists(/databases/$(database)/documents/users/$(uid)/aiSessions/$(sessionId))
+            && validMessage(request.resource.data) && request.resource.data.createdAt == request.time;
+          allow update: if verifiedOwner(uid) && parentExists(uid) && exists(/databases/$(database)/documents/users/$(uid)/aiSessions/$(sessionId))
+            && validMessage(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+          allow delete: if verifiedOwner(uid) && parentExists(uid) && exists(/databases/$(database)/documents/users/$(uid)/aiSessions/$(sessionId));
+        }
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
